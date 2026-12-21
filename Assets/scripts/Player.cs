@@ -1,11 +1,19 @@
 using System.Xml.Schema;
+using Unity.VisualScripting;
 using UnityEngine;
+using static UnityEditor.Searcher.SearcherWindow.Alignment;
 
 public class Player : MonoBehaviour
 {
-    private float _jumptime;
-    [SerializeField]private float _jumpvelocity=4;
-    [SerializeField]private float _timeadd=0.4f;
+    public coinmanager cm;
+    private float move;
+    public Rigidbody2D rb;
+    public float speed;
+    public float jump;
+    public bool isjumping;
+    private bool canDoubleJump;
+    //[SerializeField]private float _speed=4;
+    //[SerializeField]private float _timeadd=0.4f;
 
     // Start is called once before the first execution of Update after the MonoBehaviour is created
     void Start()
@@ -16,17 +24,45 @@ public class Player : MonoBehaviour
     // Update is called once per frame
     void Update()
     {
-        var horizontal = Input.GetAxis("Horizontal");
-        Rigidbody2D rb= GetComponent<Rigidbody2D>();
-        var vertical = rb.linearVelocity.y;
-        if (Input.GetButtonDown("Fire1"))
-        {
-            _jumptime = Time.time + _timeadd;
+        move = Input.GetAxis("Horizontal");
+        rb.linearVelocity = new Vector2(speed*move, rb.linearVelocity.y);
+        
+        if (Input.GetButtonDown("Jump")&& isjumping==false)
+                {
+            rb.AddForce(new Vector2(rb.linearVelocity.x, jump));
+            canDoubleJump = true;
         }
-        if (Input.GetButton("Fire1") && _jumptime>Time.time)
+        else if (Input.GetButtonDown("Jump") && isjumping == true && canDoubleJump)  
         {
-                    vertical = _jumpvelocity;
-                }
-        rb.linearVelocity = new Vector2(horizontal,vertical );
+            rb.linearVelocity = new Vector2(rb.linearVelocity.x, 0f);   //  reset fall speed
+            rb.AddForce(new Vector2(rb.linearVelocity.x, jump));       
+            canDoubleJump = false;  
+        }
+
     }
+    private void OnTriggerEnter2D(Collider2D other)
+    {
+        if (other.gameObject.CompareTag("coin"))
+                {
+            Destroy(other.gameObject);
+            cm.count++;  
+                }
+    }
+
+    private void OnCollisionEnter2D(Collision2D other)
+    {
+        if (other.gameObject.CompareTag("floar" ))
+                {
+            isjumping = false;
+                }
+    }
+    private void OnCollisionExit2D(Collision2D other)
+    {
+        if (other.gameObject.CompareTag("floar"))
+                {
+                    isjumping=true;
+                }
+    }
+
+
 }
