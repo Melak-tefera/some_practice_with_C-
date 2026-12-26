@@ -697,7 +697,7 @@ MonoBehaviour:
   cm: {fileID: 515468475}
   rb: {fileID: 522812124}
   speed: 5
-  jump: 250
+  jump: 270
   isjumping: 0
 --- !u!1 &619394800
 GameObject:
